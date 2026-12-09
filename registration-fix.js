@@ -167,19 +167,25 @@ function watchAuthWhenReady(){
   onAuthStateChanged(auth,user=>{if(user)setTimeout(()=>ensureProfile(user),120)});
 }
 function setupSellerPayoutFields(){
-  const role=$("authRole"),box=$("sellerPayoutFields"),method=$("authPayoutMethod"),holder=$("authPayoutHolder"),details=$("authPayoutDetails");
+  const role=$("authRole"),box=$("sellerPayoutFields"),method=$("authPayoutMethod"),holder=$("authPayoutHolder"),details=$("authPayoutDetails"),registerFields=$("authRegisterFields");
   if(!role||!box||box.dataset.bound==="1")return;
   box.dataset.bound="1";
   const sync=()=>{
-    const show=$("authModal")?.dataset.mode==="register"&&role.value==="seller";
+    // The registration container is the reliable source of truth; modal mode can
+    // be updated by another script after this module's event handler runs.
+    const show=Boolean(registerFields&&!registerFields.hidden&&role.value==="seller");
     box.hidden=!show;
     for(const el of [method,holder,details])if(el)el.required=show;
   };
   role.addEventListener("change",sync);
+  role.addEventListener("input",sync);
   $("registerTab")?.addEventListener("click",()=>setTimeout(sync,0));
   $("loginTab")?.addEventListener("click",()=>setTimeout(sync,0));
   $("welcomeRegisterBtn")?.addEventListener("click",()=>setTimeout(sync,0));
   $("welcomeLoginBtn")?.addEventListener("click",()=>setTimeout(sync,0));
+  if(registerFields&&typeof MutationObserver!=="undefined"){
+    new MutationObserver(sync).observe(registerFields,{attributes:true,attributeFilter:["hidden"]});
+  }
   sync();
 }
 function start(){captureRegistration();setupSellerPayoutFields();watchAuthWhenReady()}
