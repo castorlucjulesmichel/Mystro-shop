@@ -32,13 +32,16 @@ function readRegistration(){
     phone:value("authPhone"),
     country,
     countryCode:$("authCountry")?.selectedOptions?.[0]?.dataset?.code||"",
+    payoutMethod:value("authPayoutMethod"),
+    payoutHolder:value("authPayoutHolder"),
+    payoutDetails:value("authPayoutDetails"),
     department:manualValue("authDepartment","authDepartmentManual"),
     commune:manualValue("authCommune","authCommuneManual"),
     address,
     addressRoute:address
   };
 }
-function validCore(d){return Boolean(d.lastName&&d.firstName&&d.email&&d.password.length>=6)}
+function validCore(d){return Boolean(d.lastName&&d.firstName&&d.email&&d.password.length>=6&&(d.role!=="seller"||(d.payoutMethod&&d.payoutHolder&&d.payoutDetails)))}
 function profileData(user,d={}){
   const firstName=String(d.firstName||"").trim();
   const lastName=String(d.lastName||"").trim();
@@ -51,6 +54,9 @@ function profileData(user,d={}){
     name:[firstName,lastName].filter(Boolean).join(" ")||email||"Itilizatè",
     email,role,
     phone:String(d.phone||"").trim(),
+    payoutMethod:String(d.payoutMethod||"").trim(),
+    payoutHolder:String(d.payoutHolder||"").trim(),
+    payoutDetails:String(d.payoutDetails||"").trim(),
     country:String(d.country||"").trim(),
     countryCode:String(d.countryCode||"").trim(),
     department:String(d.department||"").trim(),
@@ -160,5 +166,21 @@ function watchAuthWhenReady(){
   authWatcherStarted=true;
   onAuthStateChanged(auth,user=>{if(user)setTimeout(()=>ensureProfile(user),120)});
 }
-function start(){captureRegistration();watchAuthWhenReady()}
+function setupSellerPayoutFields(){
+  const role=$("authRole"),box=$("sellerPayoutFields"),method=$("authPayoutMethod"),holder=$("authPayoutHolder"),details=$("authPayoutDetails");
+  if(!role||!box||box.dataset.bound==="1")return;
+  box.dataset.bound="1";
+  const sync=()=>{
+    const show=$("authModal")?.dataset.mode==="register"&&role.value==="seller";
+    box.hidden=!show;
+    for(const el of [method,holder,details])if(el)el.required=show;
+  };
+  role.addEventListener("change",sync);
+  $("registerTab")?.addEventListener("click",()=>setTimeout(sync,0));
+  $("loginTab")?.addEventListener("click",()=>setTimeout(sync,0));
+  $("welcomeRegisterBtn")?.addEventListener("click",()=>setTimeout(sync,0));
+  $("welcomeLoginBtn")?.addEventListener("click",()=>setTimeout(sync,0));
+  sync();
+}
+function start(){captureRegistration();setupSellerPayoutFields();watchAuthWhenReady()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
