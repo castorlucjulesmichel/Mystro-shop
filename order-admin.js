@@ -86,7 +86,7 @@ document.addEventListener("click",async event=>{
   button.textContent="...";
   try{
     const result=await adminOrder(action,orderId);
-    alert(action==="approve"?"Kòmand lan apwouve epi vant la finalize.":`Kòmand lan refize. Ranbousman: ${Number(result.refunded||0).toLocaleString()} HTG.`);
+    alert(action==="approve"?"Kòmand lan apwouve. Ale nan seksyon Peman vandè yo pou fè epi konfime transfè yo.":`Kòmand lan refize. Ranbousman: ${Number(result.refunded||0).toLocaleString()} HTG.`);
     document.getElementById("mwRefresh")?.click();
     document.getElementById("refreshAdminBtn")?.click();
   }catch(error){
