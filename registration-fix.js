@@ -51,7 +51,7 @@ function profileData(user,d={}){
   const complete=Boolean(d.country&&d.department&&d.commune&&address);
   return{
     firstName,lastName,
-    name:[firstName,lastName].filter(Boolean).join(" ")||email||"Itilizatè",
+    name:[firstName,lastName].filter(Boolean).join(" ")||email||"Utilisateur",
     email,role,
     phone:String(d.phone||"").trim(),
     payoutMethod:String(d.payoutMethod||"").trim(),
@@ -107,17 +107,17 @@ async function registerNow(e){
   e.stopImmediatePropagation();
   if(creating)return;
   if(!bindFirebase()){
-    alert("Firebase poko pare. Fèmen fenèt la, relouvri Enskri epi eseye ankò.");
+    alert("Firebase n’est pas encore prêt. Fermez la fenêtre, rouvrez Inscription et réessayez.");
     return;
   }
   const d=readRegistration();
   if(!validCore(d)){
-    alert("Pou enskri, antre siyati, prenon, imèl ak yon modpas ki gen omwen 6 karaktè. Adrès la ka konplete apre kont lan kreye.");
+    alert("Pour vous inscrire, saisissez votre nom, votre prénom, votre adresse e-mail et un mot de passe d’au moins 6 caractères. Vous pourrez compléter votre adresse après la création du compte.");
     return;
   }
   creating=true;
   const button=$("authSubmitBtn"),old=button?.textContent||"";
-  if(button){button.disabled=true;button.textContent="Ap kreye kont..."}
+  if(button){button.disabled=true;button.textContent="Création du compte..."}
   savePending(d);
   let credential=null;
   try{
@@ -127,7 +127,7 @@ async function registerNow(e){
     document.dispatchEvent(new CustomEvent("mystroUserProfileCreated",{detail:{uid:credential.user.uid}}));
     const modal=$("authModal");
     if(modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
-    alert("✅ Kont lan kreye epi pwofil itilizatè a anrejistre nan sistèm admin lan.");
+    alert("✅ Votre compte a été créé et votre profil a été enregistré.");
   }catch(err){
     console.error("registration",err);
     if(credential?.user){
@@ -137,7 +137,7 @@ async function registerNow(e){
     alert(`Enskripsyon an echwe: ${code}`);
   }finally{
     creating=false;
-    if(button){button.disabled=false;button.textContent=old||"Enskri"}
+    if(button){button.disabled=false;button.textContent=old||"S’inscrire"}
   }
 }
 function captureRegistration(){
