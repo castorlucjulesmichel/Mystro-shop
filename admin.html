@@ -84,11 +84,16 @@
           <a href="./index.html#statistics">📊 <span data-t="statistics">Estatistik</span></a>
         </div>
       </section>
+      <section class="panel" id="adminPayoutTransfersPanel">
+        <div class="panel-head"><div><h2>Peman vandè yo</h2><p class="panel-sub">Transfè pou admin egzekite manyèlman epi konfime ak referans.</p></div><button id="refreshPayoutTransfers" class="ghost" type="button">Rafrechi</button></div>
+        <div id="adminPayoutTransfersList" class="list"><p>Ap chaje peman yo...</p></div>
+      </section>
       <p id="adminStatus" class="message" role="status"></p>
     </section>
   </main>
 
   <script type="module" src="./admin.js?v=7"></script>
+  <script type="module" src="./admin-payout-transfers.js?v=1"></script>
   <script type="module" src="./admin-chat-button.js?v=5"></script>
   <script type="module" src="./account-control.js?v=11"></script>
   <script type="module" src="./order-admin.js?v=21"></script>
