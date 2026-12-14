@@ -40,18 +40,24 @@ async function loadAdminProducts(){
       const s=document.createElement("select");s.dataset.mode=p.id;
       [["none","Pa gen KADO"],["gift","Pri espesyal"],["discount40","Rabè 40%"]].forEach(x=>{const o=document.createElement("option");o.value=x[0];o.textContent=x[1];o.selected=(p.kadoMode||"none")===x[0];s.appendChild(o)});
       const n=document.createElement("input");n.dataset.price=p.id;n.type="number";n.min="0.01";n.placeholder="Pri KADO";n.value=p.kadoPrice||"";
-      const b=document.createElement("button");b.type="button";b.dataset.save=p.id;b.textContent="Sove";
-      const d=document.createElement("div");d.style.cssText="padding:10px;background:#f4f6ff;border-radius:10px;margin-top:8px";
-      const t=document.createElement("b");t.textContent="🎁 KADO / Pwomosyon";d.append(t,s,n,b);a.appendChild(d);
-    });
-    if(!box.dataset.kadoBound){box.dataset.kadoBound="1";box.addEventListener("click",async e=>{
-      const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save;
-      const mode=[...box.querySelectorAll("[data-mode]")].find(x=>x.dataset.mode===id)?.value;
-      const price=Number([...box.querySelectorAll("[data-price]")].find(x=>x.dataset.price===id)?.value); 
-      if(!mode){alert("Opsyon KADO a pa chaje. Rafrechi paj Admin lan.");return;}
-      if(mode==="gift"&&(!Number.isFinite(price)||price<=0)){alert("Antre yon pri ki pi gran pase zewo.");return;}
-      b.disabled=true;try{await updateDoc(doc(db,"products",id),{kadoMode:mode,kadoPrice:mode==="gift"?price:null});b.textContent="Sove ✓";}catch(err){console.error("KADO save failed:",err);const code=err?.code||"erè";const detail=err?.message||"Pa gen detay";alert("KADO pa sove. "+code+" — "+detail);}finally{b.disabled=false;}
-    })}
+      const b=document.createElement("button");b.type="button";b.textContent="Sove KADO";
+      const msg=document.createElement("small");msg.style.cssText="display:block;margin-top:6px;font-weight:600";
+      const d=document.createElement("div");d.style.cssText="padding:10px;background:#f4f6ff;border-radius:10px;margin-top:8px;display:grid;gap:8px";
+      const t=document.createElement("b");t.textContent="🎁 KADO / Pwomosyon";d.append(t,s,n,b,msg);a.appendChild(d);
+      b.addEventListener("click",async()=>{
+        const mode=s.value,price=Number(n.value);
+        if(mode==="gift"&&(!Number.isFinite(price)||price<=0)){msg.textContent="Antre yon pri ki pi gran pase zewo.";msg.style.color="#b42318";return;}
+        b.disabled=true;b.textContent="Ap sove...";msg.textContent="";
+        try{
+          await updateDoc(doc(db,"products",p.id),{kadoMode:mode,kadoPrice:mode==="gift"?price:null});
+          msg.textContent="✓ KADO anrejistre avèk siksè.";msg.style.color="#067647";b.textContent="Sove ✓";
+        }catch(err){
+          console.error("KADO save failed:",err);
+          msg.textContent="Erè: "+(err?.code||"unknown")+" — "+(err?.message||"Pa kapab sove.");
+          msg.style.color="#b42318";b.textContent="Eseye ankò";
+        }finally{b.disabled=false;}
+      });
+
   }catch(error){
     console.error(error);
     box.innerHTML="<div class='empty'>Nou pa ka chaje enfòmasyon pwodwi yo.</div>";
