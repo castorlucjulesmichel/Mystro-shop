@@ -33,3 +33,27 @@
   .header-actions #notificationBtn,.header-actions #profileBtn{flex-basis:33px;width:33px;height:33px}
 }
 #mobileKadoBtn{background:#fff4d6!important;color:#9a5b00!important;font-weight:900!important;border:1px solid #f3c76b!important}
+
+
+/* Ensure KADO is a visible first-class item in the left navigation */
+#mobileNav #mobileKadoBtn{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ position:relative!important;
+ order:-1!important;
+ flex:0 0 auto!important;
+ width:100%!important;
+ min-height:48px!important;
+ margin:0 0 8px!important;
+ padding:13px 14px!important;
+ background:#fff0c2!important;
+ color:#8a4b00!important;
+ border:2px solid #e6a323!important;
+ border-radius:12px!important;
+ font-size:16px!important;
+ font-weight:900!important;
+ text-align:left!important;
+ box-shadow:0 3px 10px #e6a32335!important;
+}
+#mobileNav #mobileKadoBtn::before{content:"🎁 ";font-size:18px}
