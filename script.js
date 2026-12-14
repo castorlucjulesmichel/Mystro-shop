@@ -311,6 +311,7 @@ function setupWallet(){
 
 function setupGeneral(){
   $("searchInput")?.addEventListener("input",renderProducts);
+  $("kadoBtn")?.addEventListener("click",openKadoCatalog);
   $("currencySelector")?.addEventListener("change",e=>{ state.currency=e.target.value; localStorage.setItem("mystroCurrency",state.currency); renderProducts(); renderCart(); renderProfile(); renderOrders(); refreshStats(); });
   $("languageSelector")?.addEventListener("change",e=>applyLanguage(e.target.value));
   $("homeDeliveryRequested")?.addEventListener("change",e=>{ state.delivery=e.target.checked; localStorage.setItem("mystroDelivery",state.delivery?"1":"0"); renderCart(); });
