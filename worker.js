@@ -16,7 +16,35 @@ async function fsGet(env,path){const token=await serviceToken(env),r=await fetch
 function patchWrite(env,path,data,updateTime){return{update:{name:docName(env,path),fields:fields(data)},updateMask:{fieldPaths:Object.keys(data)},currentDocument:updateTime?{updateTime}:{exists:false}}}function deleteWrite(env,path,updateTime){return updateTime?{delete:docName(env,path),currentDocument:{updateTime}}:{delete:docName(env,path)}}async function fsCommit(env,writes){const token=await serviceToken(env),r=await fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents:commit`,{method:"POST",headers:{...JSON_H,Authorization:`Bearer ${token}`},body:JSON.stringify({writes})}),d=await r.json();if(!r.ok)throw Error(d.error?.message||"FIRESTORE_COMMIT");return d}
 function balancesOf(user){const b={...(user?.balances||{})};if(!Number.isFinite(Number(b.HTG)))b.HTG=Number(user?.balance)||0;for(const k of Object.keys(b))b[k]=round2(b[k]);return b}
 async function requireAdmin(req,env){const u=await authUser(req,env),p=await fsGet(env,`users/${u.uid}`);if(!p.exists||String(p.data.role||"").toLowerCase()!=="admin")throw Error("ADMIN_REQUIRED");return u}
-async function fxRates(env){if(fxCache.data&&Date.now()<fxCache.exp)return fxCache.data;const saved=await fsGet(env,"platform/fxSettings");if(saved.exists&&saved.data?.rates){const data={base:"USD",rates:saved.data.rates,updated:saved.data.updated||null,manual:true};fxCache={data,exp:Date.now()+30*1000};return data}const r=await fetch("https://open.er-api.com/v6/latest/USD",{headers:{Accept:"application/json"}}),d=await r.json();if(!r.ok||d.result!=="success"||!d.rates)throw Error("FX_UNAVAILABLE");fxCache={data:{base:"USD",rates:d.rates,updated:d.time_last_update_utc||null,manual:false},exp:Date.now()+30*60*1000};return fxCache.data}async function convert(n,from,to,env){if(from===to)return round2(n);const fx=await fxRates(env),a=Number(fx.rates[from]),b=Number(fx.rates[to]);if(!a||!b)throw Error("FX_CURRENCY_UNSUPPORTED");return round2(Number(n)/a*b)}
+async function fxRates(env){
+ if(fxCache.data&&Date.now()<fxCache.exp)return fxCache.data;
+ const saved=await fsGet(env,"platform/fxSettings");
+ const r=await fetch("https://open.er-api.com/v6/latest/USD",{headers:{Accept:"application/json"}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||d.result!=="success"||!d.rates)throw Error("FX_UNAVAILABLE");
+ const marketRates={USD:1,HTG:d.rates.HTG,EUR:d.rates.EUR,CAD:d.rates.CAD,GBP:d.rates.GBP,DOP:d.rates.DOP,XOF:d.rates.XOF};
+ const adminRates=saved.exists&&saved.data?.adminRates?saved.data.adminRates:(saved.exists&&saved.data?.rates?saved.data.rates:null);
+ const mode=saved.data?.mode==="admin"&&adminRates?"admin":"market";
+ const rates=mode==="admin"?adminRates:marketRates;
+ const data={base:"USD",rates,mode,marketRates,adminRates,updated:d.time_last_update_utc||null,adminUpdated:saved.data?.updated||null};
+ fxCache={data,exp:Date.now()+60*1000};return data;
+}
+async function saveAdminFxRates(req,env){
+ const user=await requireAdmin(req,env),b=await req.json(),mode=String(b.mode||"admin");
+ if(!["market","admin"].includes(mode))throw Error("FX_RATE_INVALID");
+ const old=await fsGet(env,"platform/fxSettings");
+ let adminRates=old.data?.adminRates||old.data?.rates||null;
+ if(b.rates){
+  const codes=["HTG","EUR","CAD","GBP","DOP","XOF"],next={USD:1};
+  for(const code of codes){const v=Number(b.rates[code]);if(!Number.isFinite(v)||v<=0||v>100000000)throw Error("FX_RATE_INVALID");next[code]=v}
+  adminRates=next;
+ }
+ if(mode==="admin"&&!adminRates)throw Error("FX_RATE_INVALID");
+ const updated=new Date().toISOString();
+ await fsCommit(env,[patchWrite(env,"platform/fxSettings",{mode,adminRates:adminRates||{},rates:adminRates||{},updated,updatedBy:user.uid},old.updateTime)]);
+ fxCache={data:null,exp:0};return{ok:true,mode,updated};
+}
+async function convert(n,from,to,env){if(from===to)return round2(n);const fx=await fxRates(env),a=Number(fx.rates[from]),b=Number(fx.rates[to]);if(!a||!b)throw Error("FX_CURRENCY_UNSUPPORTED");return round2(Number(n)/a*b)}
 function paypalReady(env){return String(env.PAYPAL_MODE||"disabled")==="live"&&!!env.PAYPAL_CLIENT_ID&&!!env.PAYPAL_CLIENT_SECRET}
 async function paypalToken(env){if(!paypalReady(env))throw Error("PAYPAL_NOT_CONFIGURED");if(paypalCache.token&&Date.now()<paypalCache.exp-60000)return paypalCache.token;const basic=btoa(`${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_CLIENT_SECRET}`),r=await fetch(`${PAYPAL_API}/v1/oauth2/token`,{method:"POST",headers:{Authorization:`Basic ${basic}`,"content-type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials"}),d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw Error("PAYPAL_AUTH_FAILED");paypalCache={token:d.access_token,exp:Date.now()+Number(d.expires_in||300)*1000};return paypalCache.token}
 
