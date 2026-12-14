@@ -27,7 +27,6 @@ async function saveRates(){
  try{
   const r=await fetch(API+"/admin/fx/save",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await user.getIdToken()},body:JSON.stringify(payload)}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Anrejistreman echwe.");
   status(mode==="market"?"To aktyèl nòmal la aktive pou Mystro-Shop.":"To admin defini yo anrejistre epi aktive.");
-  await loadRates();
  }catch(e){status(e.message||"Anrejistreman echwe.",true)}
  finally{busy=false;if(btn){btn.disabled=false;btn.textContent="Anrejistre to deviz yo"}}
 }
