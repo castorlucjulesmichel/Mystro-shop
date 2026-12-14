@@ -84,6 +84,21 @@
           <a href="./index.html#statistics">📊 <span data-t="statistics">Estatistik</span></a>
         </div>
       </section>
+      <section class="panel" id="adminFxPanel">
+        <div class="panel-head"><div><h2>💱 Jesyon Deviz</h2><p class="panel-sub">Mete valè chak lajan pou 1 USD. Chanjman yo sèvi pou pri ak echanj sou Mystro-Shop.</p></div><span class="role">Baz: USD</span></div>
+        <div id="adminFxGrid" class="fx-admin-grid">
+          <label>USD · 1 USD<input type="number" value="1" readonly></label>
+          <label>HTG · 1 USD = HTG<input id="fxRateHTG" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
+          <label>EUR · 1 USD = EUR<input id="fxRateEUR" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
+          <label>CAD · 1 USD = CAD<input id="fxRateCAD" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
+          <label>GBP · 1 USD = GBP<input id="fxRateGBP" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
+          <label>DOP · 1 USD = DOP<input id="fxRateDOP" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
+          <label>XOF · 1 USD = XOF<input id="fxRateXOF" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
+        </div>
+        <div class="fx-admin-actions"><button id="refreshFxRates" class="ghost" type="button">Chaje to aktyèl</button><button id="saveFxRates" class="primary" type="button">Anrejistre to deviz yo</button></div>
+        <p id="adminFxStatus" class="message" role="status"></p>
+        <small id="adminFxUpdated" class="panel-sub">To aktyèl yo ap chaje...</small>
+      </section>
       <section class="panel" id="adminPayoutTransfersPanel">
         <div class="panel-head"><div><h2>Peman vandè yo</h2><p class="panel-sub">Transfè pou admin egzekite manyèlman epi konfime ak referans.</p></div><button id="refreshPayoutTransfers" class="ghost" type="button">Rafrechi</button></div>
         <div id="adminPayoutTransfersList" class="list"><p>Ap chaje peman yo...</p></div>
@@ -94,6 +109,7 @@
 
   <script type="module" src="./admin.js?v=7"></script>
   <script type="module" src="./admin-payout-transfers.js?v=1"></script>
+  <script type="module" src="./admin-fx.js?v=1"></script>
   <script type="module" src="./admin-chat-button.js?v=5"></script>
   <script type="module" src="./account-control.js?v=11"></script>
   <script type="module" src="./order-admin.js?v=21"></script>
