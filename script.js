@@ -48,6 +48,8 @@ const TXT = {
   }
 };
 
+const EXTRA_TXT={"fr":{"kadoTitle":"🎁 CADEAUX MYSTRO","kadoDescription":"Découvrez les produits sélectionnés comme cadeaux.","kadoLoading":"Chargement des cadeaux...","kadoEmpty":"Aucun cadeau disponible pour le moment.","kadoClaim":"RÉCLAMER","kadoPersonal":"Ce cadeau est réservé à votre compte. Continuez vers le paiement.","addedToCart":"Produit ajouté au panier.","guideTitle":"🧭 Guide Mystro-Shop","guideNext":"Suivant →","guideFinish":"Terminer ✓","guideLauncher":"🧭 GUIDE","guideSteps":["🎁 CADEAUX : découvrez les produits spéciaux sélectionnés par l’administrateur.","🛍️ PRODUITS : consultez les articles, leurs prix et choisissez ce qui vous plaît.","➕ VENDRE : publiez vos propres produits avec photos et prix.","💰 PORTEFEUILLE : consultez le solde et les options disponibles.","🛒 PANIER : vérifiez les produits choisis avant le paiement.","👤 PROFIL : gérez les informations de votre compte."]},"ht":{"kadoTitle":"🎁 KADO MYSTRO","kadoDescription":"Dekouvri pwodwi administratè a chwazi kòm kado.","kadoLoading":"Kado yo ap chaje...","kadoEmpty":"Pa gen kado ki disponib pou kounye a.","kadoClaim":"REKLAME KOUNYE A","kadoPersonal":"Kado sa a rezève pou kont ou. Kontinye pou peman.","addedToCart":"Pwodwi a antre nan panyen.","guideTitle":"🧭 Gid Mystro-Shop","guideNext":"Pwochen →","guideFinish":"Fini ✓","guideLauncher":"🧭 GID","guideSteps":["🎁 KADO: dekouvri pwodwi espesyal administratè a chwazi.","🛍️ PWODWI: gade atik yo, pri yo epi chwazi sa ou renmen.","➕ VANN: pibliye pwòp pwodwi pa ou ak foto ak pri.","💰 PÒTFÈY: verifye balans ou ak opsyon ki disponib.","🛒 PANYEN: verifye pwodwi ou chwazi yo anvan ou peye.","👤 PWOFIL: jere enfòmasyon kont ou."]},"en":{"kadoTitle":"🎁 MYSTRO GIFTS","kadoDescription":"Discover the products selected as gifts.","kadoLoading":"Loading gifts...","kadoEmpty":"No gifts are available right now.","kadoClaim":"CLAIM NOW","kadoPersonal":"This gift is reserved for your account. Continue to payment.","addedToCart":"Product added to cart.","guideTitle":"🧭 Mystro-Shop Guide","guideNext":"Next →","guideFinish":"Finish ✓","guideLauncher":"🧭 GUIDE","guideSteps":["🎁 GIFTS: discover special products selected by the administrator.","🛍️ PRODUCTS: browse items, compare prices and choose what you like.","➕ SELL: publish your own products with photos and prices.","💰 WALLET: check your balance and available options.","🛒 CART: review your selected products before payment.","👤 PROFILE: manage your account information."]},"es":{"kadoTitle":"🎁 REGALOS MYSTRO","kadoDescription":"Descubra los productos seleccionados como regalos.","kadoLoading":"Cargando regalos...","kadoEmpty":"No hay regalos disponibles por ahora.","kadoClaim":"RECLAMAR AHORA","kadoPersonal":"Este regalo está reservado para su cuenta. Continúe al pago.","addedToCart":"Producto añadido al carrito.","guideTitle":"🧭 Guía Mystro-Shop","guideNext":"Siguiente →","guideFinish":"Terminar ✓","guideLauncher":"🧭 GUÍA","guideSteps":["🎁 REGALOS: descubra los productos especiales seleccionados por el administrador.","🛍️ PRODUCTOS: explore los artículos, compare precios y elija lo que le guste.","➕ VENDER: publique sus propios productos con fotos y precios.","💰 CARTERA: consulte su saldo y las opciones disponibles.","🛒 CARRITO: revise los productos elegidos antes de pagar.","👤 PERFIL: gestione la información de su cuenta."]}};
+
 const state = {
   user: null,
   profile: null,
@@ -70,7 +72,8 @@ const state = {
 
 const $ = id => document.getElementById(id);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const t = key => TXT[state.language]?.[key] || TXT.fr[key] || key;
+const t = key => EXTRA_TXT[state.language]?.[key] ?? TXT[state.language]?.[key] ?? EXTRA_TXT.fr[key] ?? TXT.fr[key] ?? key;
+let refreshGuideLanguage=()=>{};
 function loadJSON(key, fallback){ try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } }
 function saveJSON(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
 function norm(v=""){ return String(v).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
@@ -107,7 +110,7 @@ function applyLanguage(lang){
   $$('[data-i18n]').forEach(el=>{ const key=el.dataset.i18n; if(TXT[lang][key]) el.textContent=TXT[lang][key]; });
   $$('[data-i18n-placeholder]').forEach(el=>{ const key=el.dataset.i18nPlaceholder; if(TXT[lang][key]) el.placeholder=TXT[lang][key]; });
   if($("languageSelector")) $("languageSelector").value=lang;
-  applyRoleUI(); renderProducts(); renderCart(); renderOrders(); renderComments(); renderNotifications(); updateFxLabel(); updateAuthModeText();
+  applyRoleUI(); renderProducts(); renderCart(); renderOrders(); renderComments(); renderNotifications(); updateFxLabel(); updateAuthModeText(); refreshGuideLanguage();
 }
 
 function openPage(page){
@@ -203,7 +206,7 @@ async function loadProducts(){
 }
 function finalPrice(p){ if(p.kadoMode==="gift")return Math.max(0,Number(p.kadoPrice)||0); if(p.kadoMode==="discount40")return (Number(p.price)||0)*.6; return (Number(p.price)||0)*(1-Math.max(0,Math.min(90,Number(p.discountPercent)||0))/100); }
 function displayPrice(p){ return convert(finalPrice(p),String(p.currency||"HTG").toUpperCase(),state.currency); }
-function card(p){ const imgs=p.imageUrls?.length?p.imageUrls:[p.imageUrl||p.image||"https://placehold.co/600x800?text=Mystro-Shop"],discount=Number(p.discountPercent)||0,kado=["gift","discount40"].includes(p.kadoMode); return `<article class="product-card" data-product-id="${esc(p.id)}"><div class="product-media"><img src="${esc(imgs[0])}" alt="${esc(p.name||"Produit")}" loading="lazy">${kado?`<span class="discount">🎁 KADO</span>`:discount?`<span class="discount">-${discount}%</span>`:""}</div><div class="product-body"><small>${esc(p.category||"Marketplace")}</small><h3>${esc(p.name||"Produit")}</h3><strong>${money(displayPrice(p))}</strong>${kado?`<button type="button" class="primary" style="width:100%;margin-top:8px" data-kado-details="${esc(p.id)}">CLAIM NOW</button>`:""}<div class="product-actions"><button type="button" data-details="${esc(p.id)}">👁</button><button type="button" data-comment="${esc(p.id)}">💬</button><button type="button" data-share="${esc(p.id)}">↗</button><button type="button" class="dark" data-cart="${esc(p.id)}">+</button></div></div></article>`; }
+function card(p){ const imgs=p.imageUrls?.length?p.imageUrls:[p.imageUrl||p.image||"https://placehold.co/600x800?text=Mystro-Shop"],discount=Number(p.discountPercent)||0,kado=["gift","discount40"].includes(p.kadoMode); return `<article class="product-card" data-product-id="${esc(p.id)}"><div class="product-media"><img src="${esc(imgs[0])}" alt="${esc(p.name||"Produit")}" loading="lazy">${kado?`<span class="discount">🎁 KADO</span>`:discount?`<span class="discount">-${discount}%</span>`:""}</div><div class="product-body"><small>${esc(p.category||"Marketplace")}</small><h3>${esc(p.name||"Produit")}</h3><strong>${money(displayPrice(p))}</strong>${kado?`<button type="button" class="primary" style="width:100%;margin-top:8px" data-kado-details="${esc(p.id)}">${t("kadoClaim")}</button>`:""}<div class="product-actions"><button type="button" data-details="${esc(p.id)}">👁</button><button type="button" data-comment="${esc(p.id)}">💬</button><button type="button" data-share="${esc(p.id)}">↗</button><button type="button" class="dark" data-cart="${esc(p.id)}">+</button></div></div></article>`; }
 function renderProducts(){
   const q=norm($("searchInput")?.value||""),arr=state.products.filter(p=>!q||norm(`${p.name} ${p.category} ${p.description}`).includes(q)),html=arr.map(card).join("")||'<div class="empty-state">Aucun produit.</div>';
   [$("productsGrid"),$("productsContainer")].filter(Boolean).forEach(c=>c.innerHTML=html);
@@ -213,7 +216,7 @@ async function openKadoCatalog(){
   const list=$("kadoProductsList");
   if(!list)return;
   openModal("kadoModal");
-  list.innerHTML='<div class="empty-state">Chargement des KADO...</div>';
+  list.innerHTML=`<div class="empty-state">${t("kadoLoading")}</div>`;
   if(!state.products.length||state.products===DEMO)await loadProducts();
   const gifts=state.products.filter(p=>["gift","discount40"].includes(p.kadoMode));
   list.innerHTML=gifts.length?gifts.map(card).join(""):'<div class="empty-state">Aucun produit KADO disponible pour le moment.</div>';
@@ -221,10 +224,10 @@ async function openKadoCatalog(){
   list.querySelectorAll("[data-details]").forEach(b=>b.addEventListener("click",()=>showProduct(b.dataset.details)));
   list.querySelectorAll("[data-cart]").forEach(b=>b.addEventListener("click",()=>addCart(b.dataset.cart)));
 }
-function showProduct(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const imgs=p.imageUrls?.length?p.imageUrls:[p.imageUrl||""]; const kado=["gift","discount40"].includes(p.kadoMode); $("productDetailBody").innerHTML=`<div class="detail-gallery">${imgs.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><h2>${esc(p.name)}</h2><p>${esc(p.description||"")}</p><p><strong>${money(displayPrice(p))}</strong> · Stock ${Number(p.stock)||0}</p>${kado?`<p><strong>🎁 KADO MYSTRO</strong></p><button type="button" class="primary" id="confirmKadoClaim">CLAIM NOW</button><p class="small">Kado a se pou kont ou sèlman. Kontinye sou paj peman an.</p>`:""}`; openModal("productDetailModal"); if(kado) $("confirmKadoClaim")?.addEventListener("click",()=>{addCart(p.id);if(!state.user){closeModal("productDetailModal");toast("Connectez-vous pour réclamer ce KADO et continuer le paiement.","info");openAuth("login");return;}location.href="./checkout.html";}); }
+function showProduct(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const imgs=p.imageUrls?.length?p.imageUrls:[p.imageUrl||""]; const kado=["gift","discount40"].includes(p.kadoMode); $("productDetailBody").innerHTML=`<div class="detail-gallery">${imgs.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><h2>${esc(p.name)}</h2><p>${esc(p.description||"")}</p><p><strong>${money(displayPrice(p))}</strong> · Stock ${Number(p.stock)||0}</p>${kado?`<p><strong>${t("kadoTitle")}</strong></p><button type="button" class="primary" id="confirmKadoClaim">${t("kadoClaim")}</button><p class="small">${t("kadoPersonal")}</p>`:""}`; openModal("productDetailModal"); if(kado) $("confirmKadoClaim")?.addEventListener("click",()=>{addCart(p.id);if(!state.user){closeModal("productDetailModal");toast("Connectez-vous pour réclamer ce KADO et continuer le paiement.","info");openAuth("login");return;}location.href="./checkout.html";}); }
 function handleDeepLink(){ const id=new URLSearchParams(location.search).get("product"); if(id&&state.products.some(p=>String(p.id)===id))setTimeout(()=>showProduct(id),200); }
 async function shareProduct(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const url=`${location.origin}${location.pathname}?product=${encodeURIComponent(id)}`; try{ if(navigator.share)await navigator.share({title:p.name,text:`${p.name} — Mystro-Shop`,url}); else{ await navigator.clipboard.writeText(url); toast("Lien copié.","success"); } }catch(e){ if(e.name!=="AbortError")toast("Partage impossible.","error"); } }
-function addCart(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const x=state.cart.find(i=>String(i.id)===String(id)); if(x)x.qty=Math.min(Number(p.stock)||99,(Number(x.qty)||1)+1); else state.cart.push({...p,qty:1}); saveJSON("mystroCart",state.cart); renderCart(); toast("Produit ajouté au panier.","success"); }
+function addCart(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const x=state.cart.find(i=>String(i.id)===String(id)); if(x)x.qty=Math.min(Number(p.stock)||99,(Number(x.qty)||1)+1); else state.cart.push({...p,qty:1}); saveJSON("mystroCart",state.cart); renderCart(); toast(t("addedToCart"),"success"); }
 function deliveryFee(){ if(!state.delivery)return 0; const units=state.cart.reduce((s,i)=>s+(Number(i.qty)||1),0); if(DELIVERY[state.currency]!=null)return DELIVERY[state.currency]*units; return convert(5,"USD",state.currency)*units; }
 function renderCart(){
   const c=$("cartItems"); if(!c)return;
@@ -314,48 +317,28 @@ function setupWallet(){
 
 /* Guided onboarding with a visible arrow and short instructions */
 function setupMystroGuide(){
-  if(document.getElementById("mystroGuide"))return;
-  const guide=document.createElement("aside");
-  guide.id="mystroGuide";
-  guide.innerHTML='<div class="mystro-guide-card"><div class="mystro-guide-top"><strong>🧭 Gid Mystro-Shop</strong><button type="button" id="guideClose" aria-label="Fèmen">×</button></div><div id="guideText"></div><div class="mystro-guide-actions"><span id="guideCount"></span><button type="button" id="guideNext" class="primary">Kontinye →</button></div></div><div class="mystro-guide-arrow" aria-hidden="true">⬆</div>';
-  document.body.appendChild(guide);
-  const steps=[
-    {selector:"#kadoBtn",text:"🎁 KADO: peze la pou dekouvri pwodwi espesyal administratè a chwazi kòm kado."},
-    {selector:'[data-page="products"]',text:"🛍️ PWODWI: antre la pou gade pwodwi yo, wè pri yo epi chwazi sa ou renmen."},
-    {selector:'[data-page="sell"]',text:"➕ VANN: si ou vle vann, peze la pou pibliye pwodwi pa ou ak foto ak pri."},
-    {selector:'[data-page="wallet"]',text:"💰 PÒTFÈY: se la ou jwenn opsyon balans, depo ak retrè ki disponib."},
-    {selector:'[data-page="cart"]',text:"🛒 PANYEN: verifye pwodwi ou chwazi yo anvan ou kontinye nan peman."},
-    {selector:"#profileBtn",text:"👤 PWOFIL: jere enfòmasyon kont ou. Ou ka relouvri gid sa a nenpòt lè."}
-  ];
-  let step=0;
-  const card=guide.querySelector(".mystro-guide-card");
-  function close(){guide.classList.remove("active");document.querySelectorAll(".mystro-guide-focus").forEach(x=>x.classList.remove("mystro-guide-focus"));}
-  function show(n){
-    document.querySelectorAll(".mystro-guide-focus").forEach(x=>x.classList.remove("mystro-guide-focus"));
-    if(n>=steps.length){close();localStorage.setItem("mystroGuideDone","1");return;}
-    step=n;const s=steps[step];let target=document.querySelector(s.selector);
-    if(!target){show(step+1);return;}
-    if(target.closest("#mobileNav")&&window.innerWidth>850){show(step+1);return;}
-    target.scrollIntoView({behavior:"smooth",block:"center"});
-    target.classList.add("mystro-guide-focus");
-    guide.querySelector("#guideText").textContent=s.text;
-    guide.querySelector("#guideCount").textContent=(step+1)+" / "+steps.length;
-    guide.querySelector("#guideNext").textContent=step===steps.length-1?"Fini ✓":"Pwochen →";
-    guide.classList.add("active");
-    const r=target.getBoundingClientRect();
-    const top=Math.min(window.innerHeight-190,Math.max(12,r.bottom+12));
-    card.style.top=top+"px";
-    card.style.left=Math.max(12,Math.min(window.innerWidth-332,r.left+r.width/2-160))+"px";
-    guide.querySelector(".mystro-guide-arrow").style.left=Math.max(22,Math.min(window.innerWidth-38,r.left+r.width/2-12))+"px";
-    guide.querySelector(".mystro-guide-arrow").style.top=Math.max(0,r.bottom-2)+"px";
-  }
-  document.getElementById("guideClose").onclick=close;
-  document.getElementById("guideNext").onclick=()=>show(step+1);
-  const launcher=document.createElement("button");
-  launcher.id="mystroGuideLauncher";launcher.type="button";launcher.textContent="🧭 GID";
-  launcher.onclick=()=>show(0);document.body.appendChild(launcher);
-  window.startMystroGuide=()=>show(0);
-  if(state.user&&!localStorage.getItem("mystroGuideDone"))setTimeout(()=>show(0),1800);
+ if(document.getElementById("mystroGuide"))return;
+ const guide=document.createElement("aside");guide.id="mystroGuide";
+ guide.innerHTML='<div class="mystro-guide-card"><div class="mystro-guide-top"><strong id="guideTitle"></strong><button type="button" id="guideClose">×</button></div><div id="guideText"></div><div class="mystro-guide-actions"><span id="guideCount"></span><button type="button" id="guideNext" class="primary"></button></div></div><div class="mystro-guide-arrow" aria-hidden="true">⬆</div>';
+ document.body.appendChild(guide);
+ const selectors=["#kadoBtn",'[data-page="products"]','[data-page="sell"]','[data-page="wallet"]','[data-page="cart"]',"#profileBtn"];
+ let step=0;const card=guide.querySelector(".mystro-guide-card");
+ function close(){guide.classList.remove("active");document.querySelectorAll(".mystro-guide-focus").forEach(x=>x.classList.remove("mystro-guide-focus"));}
+ function show(n){
+  document.querySelectorAll(".mystro-guide-focus").forEach(x=>x.classList.remove("mystro-guide-focus"));
+  const words=EXTRA_TXT[state.language]||EXTRA_TXT.fr;
+  if(n>=selectors.length){close();localStorage.setItem("mystroGuideDone","1");return;}
+  step=n;const target=document.querySelector(selectors[step]);if(!target){show(step+1);return;}
+  target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("mystro-guide-focus");
+  guide.querySelector("#guideText").textContent=words.guideSteps[step];guide.querySelector("#guideCount").textContent=(step+1)+" / "+selectors.length;
+  guide.querySelector("#guideNext").textContent=step===selectors.length-1?t("guideFinish"):t("guideNext");guide.classList.add("active");
+  const r=target.getBoundingClientRect();card.style.top=Math.min(window.innerHeight-190,Math.max(12,r.bottom+12))+"px";card.style.left=Math.max(12,Math.min(window.innerWidth-332,r.left+r.width/2-160))+"px";
+  guide.querySelector(".mystro-guide-arrow").style.left=Math.max(22,Math.min(window.innerWidth-38,r.left+r.width/2-12))+"px";guide.querySelector(".mystro-guide-arrow").style.top=Math.max(0,r.bottom-2)+"px";
+ }
+ const launcher=document.createElement("button");launcher.id="mystroGuideLauncher";launcher.type="button";launcher.onclick=()=>show(0);document.body.appendChild(launcher);
+ refreshGuideLanguage=()=>{guide.querySelector("#guideTitle").textContent=t("guideTitle");guide.querySelector("#guideNext").textContent=step===selectors.length-1?t("guideFinish"):t("guideNext");launcher.textContent=t("guideLauncher");if(guide.classList.contains("active"))guide.querySelector("#guideText").textContent=(EXTRA_TXT[state.language]||EXTRA_TXT.fr).guideSteps[step];};
+ guide.querySelector("#guideClose").onclick=close;guide.querySelector("#guideNext").onclick=()=>show(step+1);window.startMystroGuide=()=>show(0);refreshGuideLanguage();
+ if(state.user&&!localStorage.getItem("mystroGuideDone"))setTimeout(()=>show(0),1800);
 }
 
 function setupGeneral(){
