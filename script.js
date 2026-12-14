@@ -210,7 +210,7 @@ function card(p){ const imgs=p.imageUrls?.length?p.imageUrls:[p.imageUrl||p.imag
 function renderProducts(){
   const q=norm($("searchInput")?.value||""),arr=state.products.filter(p=>!q||norm(`${p.name} ${p.category} ${p.description}`).includes(q)),html=arr.map(card).join("")||'<div class="empty-state">Aucun produit.</div>';
   [$("productsGrid"),$("productsContainer")].filter(Boolean).forEach(c=>c.innerHTML=html);
-  $('[data-cart]').forEach(b=>b.onclick=()=>addCart(b.dataset.cart)); $("[data-kado-details]").forEach(b=>b.onclick=()=>showProduct(b.dataset.kadoDetails)); $("[data-share]").forEach(b=>b.onclick=()=>shareProduct(b.dataset.share)); $("[data-details]").forEach(b=>b.onclick=()=>showProduct(b.dataset.details)); $$('[data-comment]').forEach(b=>b.onclick=()=>openComment(b.dataset.comment)); refreshStats();
+  $$('[data-cart]').forEach(b=>b.onclick=()=>addCart(b.dataset.cart)); $$("[data-kado-details]").forEach(b=>b.onclick=()=>showProduct(b.dataset.kadoDetails)); $$("[data-share]").forEach(b=>b.onclick=()=>shareProduct(b.dataset.share)); $$("[data-details]").forEach(b=>b.onclick=()=>showProduct(b.dataset.details)); $$('[data-comment]').forEach(b=>b.onclick=()=>openComment(b.dataset.comment)); refreshStats();
 }
 async function openKadoCatalog(){
   const list=$("kadoProductsList");
