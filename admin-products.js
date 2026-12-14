@@ -57,7 +57,7 @@ async function loadAdminProducts(){
           msg.style.color="#b42318";b.textContent="Eseye ankò";
         }finally{b.disabled=false;}
       });
-
+    });
   }catch(error){
     console.error(error);
     box.innerHTML="<div class='empty'>Nou pa ka chaje enfòmasyon pwodwi yo.</div>";
