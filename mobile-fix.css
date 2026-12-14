@@ -11,3 +11,25 @@
   .header-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:6px}
   .header-actions select{font-size:14px;padding:9px 7px}
 }
+
+
+/* KADO and onboarding visibility correction */
+@media(max-width:850px){
+  .top-header{grid-template-columns:minmax(0,1fr) auto}
+  .header-actions{display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:5px;width:auto;grid-column:2;grid-row:1}
+  .header-actions #currencySelector{display:block!important;width:68px;min-width:0;max-width:68px;padding:8px 4px;font-size:12px}
+  .header-actions #kadoBtn{display:inline-flex!important;flex:0 0 auto;padding:9px 8px!important;font-size:12px;white-space:nowrap;background:#e89b12;color:#fff}
+  .header-actions #languageSelector{display:block!important;width:58px;min-width:0;max-width:58px;padding:8px 3px;font-size:11px}
+  .header-actions #notificationBtn{display:inline-flex;flex:0 0 36px;width:36px;height:36px;padding:8px;justify-content:center}
+  .header-actions #profileBtn{display:grid;flex:0 0 36px;width:36px;height:36px}
+  #mystroGuideLauncher{z-index:1150;display:block;bottom:82px}
+  .mystro-guide-arrow{display:block!important}
+}
+@media(max-width:380px){
+  .header-actions{gap:3px}
+  .header-actions #currencySelector{width:61px;max-width:61px}
+  .header-actions #kadoBtn{padding:8px 6px!important;font-size:11px}
+  .header-actions #languageSelector{width:52px;max-width:52px;font-size:10px}
+  .header-actions #notificationBtn,.header-actions #profileBtn{flex-basis:33px;width:33px;height:33px}
+}
+#mobileKadoBtn{background:#fff4d6!important;color:#9a5b00!important;font-weight:900!important;border:1px solid #f3c76b!important}
