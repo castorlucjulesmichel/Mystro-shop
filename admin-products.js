@@ -42,8 +42,8 @@ async function loadAdminProducts(){
       const n=document.createElement("input");n.dataset.price=p.id;n.type="number";n.min="0.01";n.placeholder="Pri KADO";n.value=p.kadoPrice||"";
       const b=document.createElement("button");b.type="button";b.textContent="Sove KADO";
       const msg=document.createElement("small");msg.style.cssText="display:block;margin-top:6px;font-weight:600";
-      const d=document.createElement("div");d.style.cssText="padding:10px;background:#f4f6ff;border-radius:10px;margin-top:8px;display:grid;gap:8px";
-      const t=document.createElement("b");t.textContent="🎁 KADO / Pwomosyon";d.append(t,s,n,b,msg);a.appendChild(d);
+      const d=document.createElement("div");d.className="kado-admin-controls";
+      s.className="kado-admin-mode";n.className="kado-admin-price";b.className="kado-admin-save";msg.className="kado-admin-message";const t=document.createElement("b");t.className="kado-admin-title";t.textContent="🎁 KADO / Pwomosyon";d.append(t,s,n,b,msg);a.appendChild(d);
       b.addEventListener("click",async()=>{
         const mode=s.value,price=Number(n.value);
         if(mode==="gift"&&(!Number.isFinite(price)||price<=0)){msg.textContent="Antre yon pri ki pi gran pase zewo.";msg.style.color="#b42318";return;}
