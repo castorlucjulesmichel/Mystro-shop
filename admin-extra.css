@@ -17,3 +17,5 @@
  .kado-admin-message{grid-column:1/-1}
  .product-admin-thumb{width:54px;height:54px}
 }
+
+.admin-currency-quick{border:1px solid #d7e0ef!important;border-radius:12px!important;background:#fff!important;color:#14213d!important;padding:10px 11px!important;font:inherit!important;font-weight:800!important;min-width:96px;max-width:118px;cursor:pointer}.admin-currency-quick:focus{outline:2px solid #3159db;outline-offset:2px}@media(max-width:420px){.top-actions{gap:5px}.admin-currency-quick{min-width:82px;max-width:92px;padding:9px 6px!important;font-size:12px!important}.message-top{font-size:12px;padding:9px 8px!important}}
