@@ -46,9 +46,11 @@ async function loadAdminProducts(){
     });
     if(!box.dataset.kadoBound){box.dataset.kadoBound="1";box.addEventListener("click",async e=>{
       const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save;
-      const mode=box.querySelector("[data-mode="+id+"]").value;const price=Number(box.querySelector("[data-price="+id+"]").value);
+      const mode=[...box.querySelectorAll("[data-mode]")].find(x=>x.dataset.mode===id)?.value;
+      const price=Number([...box.querySelectorAll("[data-price]")].find(x=>x.dataset.price===id)?.value); 
+      if(!mode){alert("Opsyon KADO a pa chaje. Rafrechi paj Admin lan.");return;}
       if(mode==="gift"&&(!Number.isFinite(price)||price<=0)){alert("Antre yon pri ki pi gran pase zewo.");return;}
-      b.disabled=true;try{await updateDoc(doc(db,"products",id),{kadoMode:mode,kadoPrice:mode==="gift"?price:null});b.textContent="Sove ✓";}catch(err){console.error(err);alert("Pa kapab sove KADO a.");}finally{b.disabled=false;}
+      b.disabled=true;try{await updateDoc(doc(db,"products",id),{kadoMode:mode,kadoPrice:mode==="gift"?price:null});b.textContent="Sove ✓";}catch(err){console.error("KADO save failed:",err);const code=err?.code||"erè";const detail=err?.message||"Pa gen detay";alert("KADO pa sove. "+code+" — "+detail);}finally{b.disabled=false;}
     })}
   }catch(error){
     console.error(error);
