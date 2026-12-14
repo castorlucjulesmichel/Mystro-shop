@@ -1,7 +1,7 @@
 const loaded=new Set(),loading=new Map();
 const files={
  users:["./admin-users-v2.js?v=13"],
- products:["./admin-products.js?v=5"],
+ products:["./admin-products.js?v=6"],
  approvals:["./admin-approvals-lite.js?v=4"],
  manual:["./admin-wallet-history-lite.js?v=5"],
  history:["./admin-wallet-history-lite.js?v=5"],
