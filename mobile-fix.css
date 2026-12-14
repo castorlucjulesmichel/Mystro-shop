@@ -65,3 +65,21 @@
 .product-media{aspect-ratio:1/1!important}
 .product-media img{display:block;width:100%;height:100%;object-fit:contain!important}
 .product-body{min-height:0!important}
+
+
+/* Mobile header: keep the full Mystro-Shop brand visible */
+@media(max-width:600px){
+ .top-header{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:8px!important;padding:10px 12px!important;align-items:center!important}
+ .top-header>.brand{grid-column:1!important;grid-row:1!important;display:flex!important;min-width:0!important;width:100%!important;gap:8px!important;overflow:visible!important}
+ .top-header>.brand>span{flex:0 0 auto!important;font-size:28px!important}
+ .top-header>.brand>div{display:block!important;min-width:0!important}
+ .top-header>.brand strong{display:block!important;white-space:nowrap!important;overflow:visible!important;font-size:19px!important;line-height:1.2!important;letter-spacing:-.3px!important}
+ .top-header>.brand small{display:none!important}
+ .top-header>.header-actions{grid-column:1!important;grid-row:2!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;width:100%!important;min-width:0!important;gap:5px!important}
+ .top-header>.header-actions #currencySelector{display:block!important;flex:1 1 65px!important;width:auto!important;min-width:0!important;max-width:none!important;font-size:12px!important;padding:8px 4px!important}
+ .top-header>.header-actions #kadoBtn{display:inline-flex!important;flex:0 0 auto!important;font-size:12px!important;padding:8px 7px!important;white-space:nowrap!important}
+ .top-header>.header-actions #languageSelector{display:block!important;flex:1 1 55px!important;width:auto!important;min-width:0!important;max-width:none!important;font-size:11px!important;padding:8px 3px!important}
+ .top-header>.header-actions #notificationBtn{display:inline-flex!important;flex:0 0 34px!important;width:34px!important;height:36px!important;padding:7px!important;justify-content:center!important}
+ .top-header>.header-actions #profileBtn{display:grid!important;flex:0 0 36px!important;width:36px!important;height:36px!important}
+ .top-header>.top-tools{grid-column:1!important;grid-row:3!important;width:100%!important;min-width:0!important}
+}
