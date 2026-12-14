@@ -311,6 +311,53 @@ function setupWallet(){
   $("payoutRequestSubmit")?.addEventListener("click",async()=>{ try{ const d=await api("/payout/request",{method:$("payoutMethod").value,amount:Number($("payoutAmount").value),currency:$("payoutCurrency").value,details:$("payoutDetails").value.trim()}); toast(`Demande ${d.reference} enregistrée.`,"success"); closeModal("payoutRequestModal"); }catch(e){ toast(providerError(e),"error"); } });
 }
 
+
+/* Guided onboarding with a visible arrow and short instructions */
+function setupMystroGuide(){
+  if(document.getElementById("mystroGuide"))return;
+  const guide=document.createElement("aside");
+  guide.id="mystroGuide";
+  guide.innerHTML='<div class="mystro-guide-card"><div class="mystro-guide-top"><strong>🧭 Gid Mystro-Shop</strong><button type="button" id="guideClose" aria-label="Fèmen">×</button></div><div id="guideText"></div><div class="mystro-guide-actions"><span id="guideCount"></span><button type="button" id="guideNext" class="primary">Kontinye →</button></div></div><div class="mystro-guide-arrow" aria-hidden="true">⬆</div>';
+  document.body.appendChild(guide);
+  const steps=[
+    {selector:"#kadoBtn",text:"🎁 KADO: peze la pou dekouvri pwodwi espesyal administratè a chwazi kòm kado."},
+    {selector:'[data-page="products"]',text:"🛍️ PWODWI: antre la pou gade pwodwi yo, wè pri yo epi chwazi sa ou renmen."},
+    {selector:'[data-page="sell"]',text:"➕ VANN: si ou vle vann, peze la pou pibliye pwodwi pa ou ak foto ak pri."},
+    {selector:'[data-page="wallet"]',text:"💰 PÒTFÈY: se la ou jwenn opsyon balans, depo ak retrè ki disponib."},
+    {selector:'[data-page="cart"]',text:"🛒 PANYEN: verifye pwodwi ou chwazi yo anvan ou kontinye nan peman."},
+    {selector:"#profileBtn",text:"👤 PWOFIL: jere enfòmasyon kont ou. Ou ka relouvri gid sa a nenpòt lè."}
+  ];
+  let step=0;
+  const card=guide.querySelector(".mystro-guide-card");
+  function close(){guide.classList.remove("active");document.querySelectorAll(".mystro-guide-focus").forEach(x=>x.classList.remove("mystro-guide-focus"));}
+  function show(n){
+    document.querySelectorAll(".mystro-guide-focus").forEach(x=>x.classList.remove("mystro-guide-focus"));
+    if(n>=steps.length){close();localStorage.setItem("mystroGuideDone","1");return;}
+    step=n;const s=steps[step];let target=document.querySelector(s.selector);
+    if(!target){show(step+1);return;}
+    if(target.closest("#mobileNav")&&window.innerWidth>850){show(step+1);return;}
+    target.scrollIntoView({behavior:"smooth",block:"center"});
+    target.classList.add("mystro-guide-focus");
+    guide.querySelector("#guideText").textContent=s.text;
+    guide.querySelector("#guideCount").textContent=(step+1)+" / "+steps.length;
+    guide.querySelector("#guideNext").textContent=step===steps.length-1?"Fini ✓":"Pwochen →";
+    guide.classList.add("active");
+    const r=target.getBoundingClientRect();
+    const top=Math.min(window.innerHeight-190,Math.max(12,r.bottom+12));
+    card.style.top=top+"px";
+    card.style.left=Math.max(12,Math.min(window.innerWidth-332,r.left+r.width/2-160))+"px";
+    guide.querySelector(".mystro-guide-arrow").style.left=Math.max(22,Math.min(window.innerWidth-38,r.left+r.width/2-12))+"px";
+    guide.querySelector(".mystro-guide-arrow").style.top=Math.max(0,r.bottom-2)+"px";
+  }
+  document.getElementById("guideClose").onclick=close;
+  document.getElementById("guideNext").onclick=()=>show(step+1);
+  const launcher=document.createElement("button");
+  launcher.id="mystroGuideLauncher";launcher.type="button";launcher.textContent="🧭 GID";
+  launcher.onclick=()=>show(0);document.body.appendChild(launcher);
+  window.startMystroGuide=()=>show(0);
+  if(state.user&&!localStorage.getItem("mystroGuideDone"))setTimeout(()=>show(0),1800);
+}
+
 function setupGeneral(){
   $("searchInput")?.addEventListener("input",renderProducts);
   $("kadoBtn")?.addEventListener("click",openKadoCatalog);
@@ -349,6 +396,7 @@ onAuthStateChanged(auth,async user=>{
 });
 
 function init(){
+  setupMystroGuide();
   if(!ADMIN_PERIODS.includes(state.adminPeriod))state.adminPeriod=7;
   setupNav(); setupAuth(); setupImages(); setupChat(); setupAssistant(); setupWallet(); setupGeneral();
   if($("currencySelector"))$("currencySelector").value=state.currency; if($("languageSelector"))$("languageSelector").value=state.language;
