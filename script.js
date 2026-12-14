@@ -107,7 +107,7 @@ function convert(n,from,to){ const rates=state.fx?.rates||FALLBACK_FX.rates,a=Nu
 function applyLanguage(lang){
   if(!TXT[lang]) lang="fr";
   state.language=lang; localStorage.setItem("mystroLanguage",lang); document.documentElement.lang=lang;
-  $$('[data-i18n]').forEach(el=>{ const key=el.dataset.i18n; if(TXT[lang][key]) el.textContent=TXT[lang][key]; });
+  $$('[data-i18n]').forEach(el=>{ const key=el.dataset.i18n; const value=EXTRA_TXT[lang]?.[key] ?? TXT[lang]?.[key]; if(value) el.textContent=value; });
   $$('[data-i18n-placeholder]').forEach(el=>{ const key=el.dataset.i18nPlaceholder; if(TXT[lang][key]) el.placeholder=TXT[lang][key]; });
   if($("languageSelector")) $("languageSelector").value=lang;
   applyRoleUI(); renderProducts(); renderCart(); renderOrders(); renderComments(); renderNotifications(); updateFxLabel(); updateAuthModeText(); refreshGuideLanguage();
