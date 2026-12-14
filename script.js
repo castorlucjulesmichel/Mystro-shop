@@ -384,7 +384,9 @@ document.addEventListener("mystroUserProfileCreated",async event=>{
 
 onAuthStateChanged(auth,async user=>{
   state.user=user;
+  const guideLauncher=document.getElementById("mystroGuideLauncher"); if(guideLauncher)guideLauncher.style.display=user?"block":"none";
   if(user){
+    if(!localStorage.getItem("mystroGuideDone"))setTimeout(()=>window.startMystroGuide?.(),1800);
     state.profile=await loadProfile(user); $("welcomePage").hidden=true; $("mainApp").hidden=false; applyRoleUI(); renderProfile();
     await Promise.all([loadProducts(),loadOrders()]);
     setTimeout(()=>Promise.allSettled([loadComments(),loadNotifications(),role()==="admin"?loadUsers():Promise.resolve()]),250);
