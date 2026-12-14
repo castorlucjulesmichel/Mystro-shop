@@ -29,7 +29,7 @@ async function loadAdminProducts(){
           <div class="product-admin-meta">
             <span>${esc(p.currency||"HTG")} ${(Number(p.price)||0).toLocaleString()}</span>
             <span>Stock: ${esc(p.stock??0)}</span>
-            <span>Estati: ${esc(p.status||"active")}</span>
+            <span><b>Estati pwodwi:</b> ${esc(p.status||"active")}</span>
           </div>
         </div>
         ${p.imageUrl?`<img class="product-admin-thumb" src="${esc(p.imageUrl)}" alt="${esc(p.name||"Pwodwi")}">`:""}
@@ -43,14 +43,14 @@ async function loadAdminProducts(){
       const b=document.createElement("button");b.type="button";b.textContent="Sove KADO";
       const msg=document.createElement("small");msg.style.cssText="display:block;margin-top:6px;font-weight:600";
       const d=document.createElement("div");d.className="kado-admin-controls";
-      s.className="kado-admin-mode";n.className="kado-admin-price";b.className="kado-admin-save";msg.className="kado-admin-message";const t=document.createElement("b");t.className="kado-admin-title";t.textContent="🎁 KADO / Pwomosyon";d.append(t,s,n,b,msg);a.appendChild(d);
+      s.className="kado-admin-mode";n.className="kado-admin-price";b.className="kado-admin-save";msg.className="kado-admin-message";const t=document.createElement("b");t.className="kado-admin-title";t.textContent="🎁 KADO / Pwomosyon";const kadoState=document.createElement("small");kadoState.className="kado-admin-state";kadoState.style.cssText="display:block;margin:4px 0 8px;font-weight:700";const refreshKadoState=()=>{kadoState.textContent=(s.value==="none"?"Estati KADO: Pa gen KADO":(p.kadoMode===s.value?"Estati KADO: Anrejistre":"Estati KADO: Poko anrejistre"));kadoState.style.color=(s.value==="none"||p.kadoMode===s.value)?"#667085":"#b54708"};refreshKadoState();s.addEventListener("change",refreshKadoState);d.append(t,kadoState,s,n,b,msg);a.appendChild(d);
       b.addEventListener("click",async()=>{
         const mode=s.value,price=Number(n.value);
         if(mode==="gift"&&(!Number.isFinite(price)||price<=0)){msg.textContent="Antre yon pri ki pi gran pase zewo.";msg.style.color="#b42318";return;}
         b.disabled=true;b.textContent="Ap sove...";msg.textContent="";
         try{
           await updateDoc(doc(db,"products",p.id),{kadoMode:mode,kadoPrice:mode==="gift"?price:null});
-          msg.textContent="✓ KADO anrejistre avèk siksè.";msg.style.color="#067647";b.textContent="Sove ✓";
+          p.kadoMode=mode;p.kadoPrice=mode==="gift"?price:null;refreshKadoState();msg.textContent="✓ KADO anrejistre avèk siksè.";msg.style.color="#067647";b.textContent="Sove ✓";
         }catch(err){
           console.error("KADO save failed:",err);
           msg.textContent="Erè: "+(err?.code||"unknown")+" — "+(err?.message||"Pa kapab sove.");
