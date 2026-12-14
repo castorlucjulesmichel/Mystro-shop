@@ -9,8 +9,8 @@
   <meta http-equiv="Expires" content="0">
   <title>Mystro-Shop Admin</title>
   <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./admin.css?v=5">
-  <link rel="stylesheet" href="./admin-extra.css?v=6">
+  <link rel="stylesheet" href="./admin.css?v=6">
+  <link rel="stylesheet" href="./admin-extra.css?v=7">
 </head>
 <body>
   <header class="admin-topbar">
@@ -20,6 +20,7 @@
     </div>
     <div class="top-actions">
       <button id="adminChatTopBtn" class="message-top" type="button">💬 Mesaj</button>
+      <select id="adminCurrencyQuickSelect" class="admin-currency-quick" aria-label="Chwazi deviz" title="Chwazi deviz"><option value="" selected>💱 Deviz</option><option value="USD">USD $</option><option value="HTG">HTG G</option><option value="EUR">EUR €</option><option value="CAD">CAD $</option><option value="GBP">GBP £</option><option value="DOP">DOP RD$</option><option value="XOF">XOF CFA</option></select>
       <select id="adminLanguage" aria-label="Langue">
         <option value="ht">HT</option>
         <option value="fr">FR</option>
@@ -109,7 +110,7 @@
 
   <script type="module" src="./admin.js?v=7"></script>
   <script type="module" src="./admin-payout-transfers.js?v=1"></script>
-  <script type="module" src="./admin-fx.js?v=1"></script>
+  <script type="module" src="./admin-fx.js?v=2"></script>
   <script type="module" src="./admin-chat-button.js?v=5"></script>
   <script type="module" src="./account-control.js?v=11"></script>
   <script type="module" src="./order-admin.js?v=21"></script>
