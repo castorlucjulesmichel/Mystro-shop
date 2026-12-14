@@ -57,3 +57,11 @@
  box-shadow:0 3px 10px #e6a32335!important;
 }
 #mobileNav #mobileKadoBtn::before{content:"🎁 ";font-size:18px}
+
+
+/* Compact product cards: prevent grid row stretching and reduce tall images */
+.products-grid{align-items:start!important;grid-auto-rows:max-content!important}
+.product-card{height:auto!important;min-height:0!important;align-self:start!important}
+.product-media{aspect-ratio:1/1!important}
+.product-media img{display:block;width:100%;height:100%;object-fit:contain!important}
+.product-body{min-height:0!important}
