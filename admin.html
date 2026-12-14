@@ -87,7 +87,7 @@
       </section>
       <section class="panel" id="adminFxPanel">
         <div class="panel-head"><div><h2>💱 Jesyon Deviz</h2><p class="panel-sub">Mete valè chak lajan pou 1 USD. Chanjman yo sèvi pou pri ak echanj sou Mystro-Shop.</p></div><span class="role">Baz: USD</span></div>
-        <div id="adminFxGrid" class="fx-admin-grid">
+        <div class="fx-mode-row"><label for="fxRateMode">To Mystro-Shop ap itilize</label><select id="fxRateMode"><option value="market">To aktyèl nòmal</option><option value="admin">To admin defini</option></select></div><div id="fxMarketRates" class="fx-market-rates">To aktyèl nòmal yo ap chaje...</div><p class="panel-sub">To ki anba yo se to admin defini. Yo rete apa ak to aktyèl nòmal yo.</p><div id="adminFxGrid" class="fx-admin-grid">
           <label>USD · 1 USD<input type="number" value="1" readonly></label>
           <label>HTG · 1 USD = HTG<input id="fxRateHTG" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
           <label>EUR · 1 USD = EUR<input id="fxRateEUR" type="number" min="0.000001" step="0.000001" inputmode="decimal"></label>
@@ -110,7 +110,7 @@
 
   <script type="module" src="./admin.js?v=8"></script>
   <script type="module" src="./admin-payout-transfers.js?v=1"></script>
-  <script type="module" src="./admin-fx.js?v=2"></script>
+  <script type="module" src="./admin-fx.js?v=3"></script>
   <script type="module" src="./admin-chat-button.js?v=5"></script>
   <script type="module" src="./account-control.js?v=11"></script>
   <script type="module" src="./order-admin.js?v=21"></script>
