@@ -25,6 +25,7 @@ async function saveRates(){
  }catch(e){status(e.message||"Anrejistreman echwe.",true)}
  finally{busy=false;if(btn){btn.disabled=false;btn.textContent="Anrejistre to deviz yo"}}
 }
+const quickCurrency=$("adminCurrencyQuickSelect");quickCurrency?.addEventListener("change",()=>{const code=quickCurrency.value;if(!code)return;const panel=$("adminFxPanel"),field=code==="USD"?panel?.querySelector("input[readonly]"):$("fxRate"+code);panel?.scrollIntoView({behavior:"smooth",block:"start"});if(field){setTimeout(()=>{field.focus({preventScroll:true});field.scrollIntoView({behavior:"smooth",block:"center"})},350)}const s=$("adminFxStatus");if(s)s.textContent="Deviz chwazi: "+code+" — modifye to a epi anrejistre si sa nesesè.";});
 $("refreshFxRates")?.addEventListener("click",loadRates);$("saveFxRates")?.addEventListener("click",saveRates);
 const start=()=>{if(auth.currentUser)loadRates();else auth.onAuthStateChanged(u=>{if(u)loadRates()})};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
