@@ -209,6 +209,16 @@ function renderProducts(){
   [$("productsGrid"),$("productsContainer")].filter(Boolean).forEach(c=>c.innerHTML=html);
   $('[data-cart]').forEach(b=>b.onclick=()=>addCart(b.dataset.cart)); $("[data-kado-details]").forEach(b=>b.onclick=()=>showProduct(b.dataset.kadoDetails)); $("[data-share]").forEach(b=>b.onclick=()=>shareProduct(b.dataset.share)); $("[data-details]").forEach(b=>b.onclick=()=>showProduct(b.dataset.details)); $$('[data-comment]').forEach(b=>b.onclick=()=>openComment(b.dataset.comment)); refreshStats();
 }
+function openKadoCatalog(){
+  const list=$("kadoProductsList");
+  if(!list)return;
+  const gifts=state.products.filter(p=>["gift","discount40"].includes(p.kadoMode));
+  list.innerHTML=gifts.length?gifts.map(card).join(""):'<div class="empty-state">Aucun produit KADO disponible pour le moment.</div>';
+  list.querySelectorAll("[data-kado-details]").forEach(b=>b.addEventListener("click",()=>showProduct(b.dataset.kadoDetails)));
+  list.querySelectorAll("[data-details]").forEach(b=>b.addEventListener("click",()=>showProduct(b.dataset.details)));
+  list.querySelectorAll("[data-cart]").forEach(b=>b.addEventListener("click",()=>addCart(b.dataset.cart)));
+  openModal("kadoModal");
+}
 function showProduct(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const imgs=p.imageUrls?.length?p.imageUrls:[p.imageUrl||""]; const kado=["gift","discount40"].includes(p.kadoMode); $("productDetailBody").innerHTML=`<div class="detail-gallery">${imgs.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><h2>${esc(p.name)}</h2><p>${esc(p.description||"")}</p><p><strong>${money(displayPrice(p))}</strong> · Stock ${Number(p.stock)||0}</p>${kado?`<p><strong>🎁 KADO MYSTRO</strong></p><button type="button" class="primary" id="confirmKadoClaim">CLAIM NOW</button><p class="small">Kado a se pou kont ou sèlman. Kontinye sou paj peman an.</p>`:""}`; openModal("productDetailModal"); if(kado) $("confirmKadoClaim")?.addEventListener("click",()=>{addCart(p.id);location.href="./checkout.html";}); }
 function handleDeepLink(){ const id=new URLSearchParams(location.search).get("product"); if(id&&state.products.some(p=>String(p.id)===id))setTimeout(()=>showProduct(id),200); }
 async function shareProduct(id){ const p=state.products.find(x=>String(x.id)===String(id)); if(!p)return; const url=`${location.origin}${location.pathname}?product=${encodeURIComponent(id)}`; try{ if(navigator.share)await navigator.share({title:p.name,text:`${p.name} — Mystro-Shop`,url}); else{ await navigator.clipboard.writeText(url); toast("Lien copié.","success"); } }catch(e){ if(e.name!=="AbortError")toast("Partage impossible.","error"); } }
