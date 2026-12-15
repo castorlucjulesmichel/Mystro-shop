@@ -1,6 +1,6 @@
 import {getApps,getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,getDocs,doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,collection,getDocs,doc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
@@ -21,7 +21,7 @@ async function loadAdminProducts(){
       const u=users.get(p.sellerId)||{};
       const sellerName=p.sellerName||u.name||u.displayName||[u.firstName,u.lastName].filter(Boolean).join(" ")||p.sellerEmail||u.email||p.sellerId||"—";
       const sellerEmail=p.sellerEmail||u.email||"";
-      return `<article class="product-admin-item">
+      return `<article class="product-admin-item" data-product-id="${esc(p.id)}">
         <div class="product-admin-main">
           <strong class="product-admin-name">${esc(p.name||"Pwodwi")}</strong>
           <div class="product-admin-seller">👤 <b>Vandè:</b> ${esc(sellerName)}</div>
@@ -57,6 +57,29 @@ async function loadAdminProducts(){
           msg.style.color="#b42318";b.textContent="Eseye ankò";
         }finally{b.disabled=false;}
       });
+
+      const del=document.createElement("button");
+      del.type="button";
+      del.className="kado-admin-save";
+      del.textContent="🗑️ Siprime pwodwi";
+      del.style.cssText="background:#b42318;color:#fff;margin-top:10px";
+      del.addEventListener("click",async()=>{
+        if(!confirm(`Èske ou sèten ou vle siprime pwodwi "${p.name||"Pwodwi"}" la? Aksyon sa a pa ka defèt.`))return;
+        del.disabled=true;del.textContent="Ap siprime...";
+        try{
+          await deleteDoc(doc(db,"products",p.id));
+          a.remove();
+          const remaining=box.querySelectorAll(".product-admin-item").length;
+          if(!remaining)box.innerHTML="<div class='empty'>Pa gen pwodwi.</div>";
+        }catch(err){
+          console.error("Admin product delete failed:",err);
+          del.disabled=false;
+          del.textContent="Eseye ankò";
+          msg.textContent="Pa kapab siprime pwodwi a: "+(err?.code||err?.message||"erè");
+          msg.style.color="#b42318";
+        }
+      });
+      d.appendChild(del);
     });
   }catch(error){
     console.error(error);
